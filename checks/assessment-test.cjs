@@ -1,0 +1,13 @@
+const assert=require('node:assert/strict'),A=require('../dist/assessment.js');
+const base=Date.parse('2026-11-05T02:00:00Z');const q=(i,price,amount=1000+i*100)=>({name:'测试ETF',time:new Date(base+i*15000).toISOString(),price,open:10,prevClose:10,vwap:10,amount});
+assert.match(A.assessSupport([],base).support,/数据不足/);
+assert.match(A.assessSupport([q(0,10.1),q(0,10.1),q(0,10.1)],base).support,/数据不足/);
+assert.match(A.assessSupport([q(0,10.1),q(1,10.2),q(2,10.1)],base+30000).support,/偏强/);
+assert.match(A.assessSupport([q(0,9.9),q(1,10.1),q(2,10.2),q(3,10.1)],base+45000).support,/强：回踩/);
+assert.match(A.assessSupport([q(0,9.9),q(1,9.8),q(2,9.9)],base+30000).support,/弱/);
+assert.match(A.assessSupport([q(0,9.9),q(1,10.1),q(2,9.9)],base+30000).support,/中/);
+assert.match(A.assessSupport([q(0,10.1),q(1,10.2),q(2,10.1)],base+300000).support,/数据不足/);
+assert.match(A.assessSupport([q(0,10.1),q(4,10.2),q(8,10.1)],base+120000).support,/数据不足/);
+assert.match(A.assessSupport([q(0,10.1),q(1,10.2),{...q(2,10.1),vwap:null}],base+30000).support,/数据不足/);
+assert.equal(A.marketTag({breadth:30},{pct:1,open:11,prevClose:10}),'高开分化');assert.equal(A.marketTag({breadth:70},{pct:1}),'重点关注');
+console.log('通过：报价去重、最少采样、时长与连续性、回踩收复、仅上方运行、持续弱势、分歧、过期与字段缺失判断。');
